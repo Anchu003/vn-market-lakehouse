@@ -13,8 +13,8 @@ import pandas as pd
 
 s3 = boto3.client("s3")
 ACCOUNT = boto3.client("sts").get_caller_identity()["Account"]
-RAW = os.environ.get("RAW_BUCKET", f"vnmarket-raw-{ACCOUNT}")
-STG = os.environ.get("STAGING_BUCKET", f"vnmarket-staging-{ACCOUNT}")
+RAW = os.environ.get("BRONZE_BUCKET", f"vnmarket-bronze-{ACCOUNT}")
+STG = os.environ.get("SILVER_BUCKET", f"vnmarket-silver-{ACCOUNT}")
 VN_TZ = "Asia/Ho_Chi_Minh"
 KEY_RE = re.compile(r"dt=(\d{4}-\d{2}-\d{2})/(\d{6})\.")
 

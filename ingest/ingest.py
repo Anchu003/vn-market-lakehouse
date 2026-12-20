@@ -35,11 +35,11 @@ def http_get(url, **kwargs):
 
 
 def raw_bucket():
-    name = os.environ.get("RAW_BUCKET")
+    name = os.environ.get("BRONZE_BUCKET")
     if name:
         return name
     account = boto3.client("sts").get_caller_identity()["Account"]
-    return f"vnmarket-raw-{account}"
+    return f"vnmarket-bronze-{account}"
 
 
 def put_raw(dataset, source, body, ext, extra=""):
@@ -90,14 +90,15 @@ def ingest_stocks(range_):
     return keys, failed
 
 
-def run(dataset, range_="5d"):
+def run(datasets, range_="5d"):
     jobs = {
         "fx": ingest_fx,
         "gold": ingest_gold,
         "gold_world": lambda: ingest_gold_world(range_),
         "stocks": lambda: ingest_stocks(range_),
     }
-    names = list(jobs) if dataset == "all" else [dataset]
+    names = list(jobs) if "all" in datasets else datasets
+    summary = {}
     for name in names:
         print(f"\n== {name} ==")
         try:
@@ -106,8 +107,20 @@ def run(dataset, range_="5d"):
                 print(f"  đã ghi: {k}")
             for f in failed:
                 print(f"  LỖI:   {f}")
+            summary[name] = {"written": len(keys), "failed": failed}
         except Exception as e:
             print(f"  LỖI: {e}")
+            summary[name] = {"written": 0, "failed": [str(e)]}
+    return summary
+
+
+def handler(event, context):
+    """Điểm vào của AWS Lambda. Ví dụ event: {"datasets": ["fx", "gold"], "range": "5d"}"""
+    event = event or {}
+    summary = run(event.get("datasets", ["fx", "gold"]), event.get("range", "5d"))
+    if all(v["written"] == 0 for v in summary.values()):
+        raise RuntimeError(f"Không ghi được dữ liệu nào: {summary}")
+    return summary
 
 
 if __name__ == "__main__":
@@ -116,4 +129,4 @@ if __name__ == "__main__":
     parser.add_argument("--range", default="5d", dest="range_",
                         help="khoảng thời gian của Yahoo: 5d, 1mo, 1y, 5y...")
     args = parser.parse_args()
-    run(args.dataset, args.range_)
+    run([args.dataset], args.range_)

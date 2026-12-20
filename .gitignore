@@ -6,3 +6,4 @@ __pycache__/
 *.tfvars
 .env
 .DS_Store
+build/

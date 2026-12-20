@@ -65,7 +65,7 @@ resource "aws_glue_catalog_table" "stg" {
   }
 
   storage_descriptor {
-    location      = "s3://${aws_s3_bucket.lake["staging"].bucket}/${each.key}/"
+    location      = "s3://${aws_s3_bucket.lake["silver"].bucket}/${each.key}/"
     input_format  = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat"
     output_format = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat"
 

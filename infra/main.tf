@@ -26,7 +26,7 @@ provider "aws" {
 data "aws_caller_identity" "me" {}
 
 locals {
-  layers = ["raw", "staging", "marts", "athena-results"]
+  layers = ["bronze", "silver", "gold", "athena-results"]
 }
 
 resource "aws_s3_bucket" "lake" {
